@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MOOV — Cinema Ticket App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* =========================================================
+   RESET & TOKENS
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --c:#B03060;        /* crimson */
+  --cd:#8B1A3A;       /* crimson dark */
+  --cb:#C0446A;       /* crimson btn */
+  --pl:#F2C5D0;       /* pink light */
+  --pf:#F5D5DC;       /* pink field */
+  --pb:#FDF0F3;       /* pink bg */
+  --pc:#E8A0B4;       /* pink chosen */
+  --w:#FFFFFF;
+  --gt:#999;
+  --fd:'Playfair Display',Georgia,serif;
+  --fb:'Cormorant Garamond',Georgia,serif;
+}
+html,body{height:100%;background:#e8d4d8;display:flex;align-items:center;justify-content:center;font-family:var(--fb);}
+
+/* =========================================================
+   PHONE SHELL
+   ========================================================= */
+.phone{
+  width:390px;height:844px;
+  background:var(--w);
+  border-radius:44px;
+  box-shadow:0 28px 90px rgba(176,48,96,.28),0 4px 20px rgba(0,0,0,.18);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  position:relative;
+}
+.sbar{
+  background:var(--w);padding:12px 24px 4px;
+  display:flex;justify-content:space-between;
+  font-size:12px;font-weight:700;color:var(--cd);
+  letter-spacing:.5px;flex-shrink:0;
+}
+
+/* =========================================================
+   SCREENS
+   ========================================================= */
+.screens{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative;}
+.screens::-webkit-scrollbar{display:none;}
+.screen{display:none;flex-direction:column;min-height:100%;background:var(--w);animation:fi .22s ease;}
+.screen.active{display:flex;}
+@keyframes fi{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+
+/* =========================================================
+   BOTTOM NAV
+   ========================================================= */
+.bnav{display:flex;border-top:1.5px solid var(--pl);background:var(--w);flex-shrink:0;}
+.bi{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:8px 4px 10px;cursor:pointer;color:var(--pl);
+  transition:color .2s;font-size:9.5px;letter-spacing:.6px;
+  font-family:var(--fd);font-weight:700;gap:3px;border:none;background:none;
+}
+.bi.active,.bi:hover{color:var(--c);}
+.bi-icon{font-size:19px;line-height:1;}
+
+/* =========================================================
+   SHARED COMPONENTS
+   ========================================================= */
+.logo{font-family:var(--fd);font-size:38px;font-weight:900;color:var(--c);letter-spacing:3px;text-align:center;padding:30px 0 18px;}
+.field-label{font-family:var(--fd);font-size:11px;font-weight:700;letter-spacing:3px;color:var(--c);text-align:center;margin:14px 0 6px;}
+.field-input{width:100%;background:var(--pf);border:none;border-radius:10px;padding:13px 18px;font-family:var(--fb);font-size:16px;color:var(--cd);outline:none;transition:background .2s;}
+.field-input:focus{background:var(--pl);}
+.link-row{text-align:center;margin:18px 0 10px;font-size:14px;color:var(--gt);}
+.link-row a{color:var(--c);cursor:pointer;text-decoration:none;}
+.link-row a:hover{text-decoration:underline;}
+.btn-main{width:100%;padding:16px;background:var(--cb);border:none;border-radius:12px;color:white;font-family:var(--fb);font-size:18px;font-weight:600;cursor:pointer;letter-spacing:1px;transition:background .2s;}
+.btn-main:hover{background:var(--cd);}
+.back-bar{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;cursor:pointer;flex-shrink:0;}
+.back-arr{color:var(--c);font-size:20px;}
+.back-lbl{font-size:14px;color:var(--c);font-family:var(--fd);font-weight:700;}
+hr.div{border:none;border-top:1px solid var(--pl);margin:6px 0;}
+
+/* poster placeholders */
+.poster{border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:11px;font-weight:700;text-align:center;letter-spacing:.5px;padding:8px;overflow:hidden;flex-shrink:0;}
+.p-mk   {background:linear-gradient(160deg,#1a0008,#6B1030);color:#E8A0B4;}
+.p-gohan{background:linear-gradient(160deg,#0d1a2e,#2a5080);color:#a0c8e8;}
+.p-tumb {background:linear-gradient(160deg,#0a0a0a,#2a1a1a);color:#c0a0a0;}
+.p-sw   {background:linear-gradient(160deg,#0a0f1a,#1a2a50);color:#a0b8e8;}
+.p-iron {background:linear-gradient(160deg,#080808,#1a1a1a);color:#c0c0c0;}
+.p-goat {background:linear-gradient(160deg,#1a2e0d,#3a6020);color:#a0e8a0;}
+
+/* =========================================================
+   PAGE 1 — SIGN UP
+   ========================================================= */
+#s-signup .form-wrap{padding:0 28px;flex:1;display:flex;flex-direction:column;}
+
+/* =========================================================
+   PAGE 2 — LOGIN
+   ========================================================= */
+#s-login .form-wrap{padding:0 28px;flex:1;display:flex;flex-direction:column;justify-content:center;}
+
+/* =========================================================
+   PAGE 3 — HOME
+   ========================================================= */
+.home-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px;}
+.home-logo{font-family:var(--fd);font-size:28px;font-weight:900;color:var(--c);letter-spacing:2px;}
+.sec-title{font-family:var(--fd);font-size:17px;color:var(--c);padding:10px 18px 4px;font-weight:700;letter-spacing:1px;}
+.banner{width:100%;min-height:106px;background:linear-gradient(135deg,var(--c) 0%,#5a1030 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:white;font-family:var(--fd);font-size:12px;letter-spacing:.8px;padding:16px 20px;gap:5px;}
+.banner-title{font-size:15px;font-weight:700;}
+.banner-sub{font-size:11px;opacity:.85;font-family:var(--fb);letter-spacing:.3px;}
+
+/* horizontal swipe carousel */
+.carousel-wrap{position:relative;overflow:hidden;padding:10px 0 16px;}
+.carousel-track{display:flex;gap:14px;padding:0 18px;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform;}
+.c-card{flex:0 0 130px;cursor:pointer;transition:transform .2s;}
+.c-card:hover{transform:scale(1.04);}
+.c-poster{width:130px;height:185px;border-radius:12px;}
+.c-name{font-family:var(--fd);font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--c);text-align:center;margin-top:6px;text-transform:uppercase;line-height:1.3;}
+.c-genre{font-size:11px;color:var(--gt);text-align:center;font-style:italic;margin-top:2px;}
+
+/* carousel arrows */
+.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--c);color:white;border:none;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;opacity:.85;transition:opacity .2s;}
+.carousel-btn:hover{opacity:1;}
+.car-prev{left:4px;}
+.car-next{right:4px;}
+
+.row-hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 2px;}
+.more-link{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--c);cursor:pointer;font-family:var(--fd);text-decoration:underline;text-underline-offset:2px;}
+
+/* =========================================================
+   PAGE 4 — ALL MOVIES
+   ========================================================= */
+.sortby-btn{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:white;border:none;border-radius:20px;padding:8px 16px;font-family:var(--fd);font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;margin:12px 18px;}
+.genre-drawer{display:none;flex-wrap:wrap;gap:8px;padding:0 18px 12px;}
+.genre-drawer.open{display:flex;}
+.genre-chip{padding:6px 14px;border-radius:20px;border:1.5px solid var(--c);background:transparent;color:var(--c);font-family:var(--fd);font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:all .2s;}
+.genre-chip.active,.genre-chip:hover{background:var(--c);color:white;}
+.all-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:10px 18px 28px;}
+.g-card{cursor:pointer;transition:transform .2s;}
+.g-card:hover{transform:scale(1.03);}
+.g-poster{width:100%;height:190px;border-radius:12px;}
+.g-name{font-family:var(--fd);font-size:11px;font-weight:700;color:var(--c);text-align:center;margin-top:6px;text-transform:uppercase;line-height:1.3;}
+.g-genre{font-size:11px;color:var(--gt);text-align:center;font-style:italic;margin-top:2px;}
+
+/* =========================================================
+   PAGE 5 — SCHEDULE / DETAIL
+   ========================================================= */
+.det-hdr{display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid var(--pl);}
+.det-info{flex:1;padding-top:2px;}
+.det-title{font-family:var(--fd);font-size:16px;font-weight:900;color:var(--c);line-height:1.2;margin-bottom:6px;text-transform:uppercase;}
+.det-meta{font-size:13px;color:var(--gt);margin-bottom:3px;font-style:italic;}
+.badge{display:inline-block;background:var(--pf);color:var(--c);font-family:var(--fd);font-weight:700;font-size:12px;padding:4px 10px;border-radius:6px;letter-spacing:1px;margin-top:6px;}
+.tab-row{display:flex;padding:0 16px;border-bottom:1px solid var(--pl);}
+.tab{font-family:var(--fd);font-size:14px;font-weight:700;padding:12px 16px 10px;cursor:pointer;color:var(--pl);border-bottom:2px solid transparent;letter-spacing:.5px;transition:color .2s,border-color .2s;}
+.tab.active{color:var(--c);border-bottom:2px solid var(--c);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.date-row{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;}
+.date-row::-webkit-scrollbar{display:none;}
+.dchip{display:flex;flex-direction:column;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;min-width:50px;font-family:var(--fd);background:transparent;border:none;transition:background .2s,color .2s;color:var(--c);}
+.dchip.active{background:var(--c);color:white;}
+.dday{font-size:9px;letter-spacing:1px;text-transform:uppercase;font-weight:700;}
+.dnum{font-size:22px;font-weight:900;line-height:1.1;}
+.cblock{margin:8px 14px;border-radius:12px;overflow:hidden;}
+.chdr{background:var(--c);color:white;padding:12px 16px;font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.cbody{background:var(--c);padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:8px;}
+.tbtn{background:var(--pc);color:var(--cd);border:none;border-radius:8px;padding:10px 18px;font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;}
+.tbtn:hover,.tbtn.active{background:var(--pl);}
+.cclosed{background:var(--cd);padding:12px 16px;font-family:var(--fd);font-size:14px;color:var(--pl);font-weight:700;letter-spacing:1px;opacity:.65;border-radius:12px;margin:8px 14px;}
+.syn-text{padding:18px;font-size:15px;color:var(--gt);line-height:1.75;font-style:italic;}
+
+/* =========================================================
+   PAGE 6 — SEAT SELECTION
+   ========================================================= */
+.seat-hdr{padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--pl);flex-shrink:0;}
+.seat-hdr-title{font-family:var(--fd);font-size:13px;font-weight:900;color:var(--c);text-transform:uppercase;letter-spacing:1px;}
+.seat-hdr-cinema{font-size:11px;color:var(--pc);font-weight:600;margin-top:2px;}
+.seat-date{font-family:var(--fd);font-weight:900;color:var(--c);text-align:right;line-height:1.1;}
+.sd-big{font-size:26px;}.sd-sm{font-size:12px;font-weight:400;}
+.screen-bar{text-align:center;margin:10px 16px 14px;}
+.screen-inner{display:inline-block;background:var(--pc);color:var(--cd);font-family:var(--fd);font-size:12px;font-weight:700;letter-spacing:3px;padding:7px 52px;border-radius:8px;}
+.seats-wrap{display:flex;justify-content:center;gap:18px;padding:0 10px;}
+.seats-col{display:flex;flex-direction:column;gap:6px;}
+.seats-row{display:flex;gap:6px;}
+.seat{width:30px;height:30px;border-radius:7px;border:2px solid var(--c);background:white;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.seat.taken{background:var(--c);border-color:var(--c);cursor:not-allowed;}
+.seat.chosen{background:var(--pc);border-color:var(--pc);}
+.seat:hover:not(.taken){background:var(--pl);}
+.legend{display:flex;gap:14px;justify-content:center;padding:12px;border-top:1px solid var(--pl);margin-top:10px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gt);}
+.leg-box{width:16px;height:16px;border-radius:4px;flex-shrink:0;}
+.lb-taken{background:var(--c);}
+.lb-avail{border:2px solid var(--c);background:white;}
+.lb-chosen{background:var(--pc);}
+.price-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid var(--pl);margin-top:auto;}
+.price-lbl{font-family:var(--fd);font-size:22px;font-weight:900;color:var(--c);}
+.btn-next{background:var(--cb);color:white;border:none;border-radius:10px;padding:12px 26px;font-family:var(--fb);font-size:16px;font-weight:600;cursor:pointer;letter-spacing:1px;transition:background .2s;}
+.btn-next:hover{background:var(--cd);}
+
+/* =========================================================
+   PAGE 7 — PAYMENT METHOD
+   ========================================================= */
+.pay-sec-title{font-family:var(--fd);font-size:17px;font-weight:900;color:var(--c);margin:14px 0 6px;text-decoration:underline;text-underline-offset:3px;}
+.pay-detail-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px;color:var(--gt);}
+.pay-detail-row span:last-child{font-family:var(--fd);font-weight:700;color:var(--c);}
+.pay-method{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--pf);cursor:pointer;transition:opacity .2s;}
+.pay-method:hover{opacity:.8;}
+.pay-method:last-child{border-bottom:none;}
+.pay-name{font-size:16px;color:var(--cd);font-weight:600;}
+.pay-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;}
+.pay-radio::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);opacity:0;transition:opacity .2s;position:absolute;}
+.pay-method.sel .pay-radio::after{opacity:1;}
+
+/* =========================================================
+   PAGE 8 — QR PAYMENT
+   ========================================================= */
+#s-qr{background:var(--w);}
+.qr-page{flex:1;display:flex;flex-direction:column;align-items:center;padding:30px 28px 28px;position:relative;}
+.qr-timer{font-family:var(--fd);font-size:15px;font-weight:700;color:var(--c);text-align:center;margin-bottom:28px;font-style:italic;}
+.qr-corner{position:absolute;width:100px;height:100px;background:var(--pc);clip-path:polygon(100% 0,100% 100%,0 0);}
+.qr-corner.tl{top:0;left:0;transform:none;clip-path:polygon(0 0,100% 0,0 100%);}
+.qr-corner.tr{top:0;right:0;clip-path:polygon(0 0,100% 0,100% 100%);}
+.qr-corner.bl{bottom:0;left:0;clip-path:polygon(0 0,0 100%,100% 100%);}
+.qr-corner.br{bottom:0;right:0;clip-path:polygon(100% 0,0 100%,100% 100%);background:var(--c);}
+.booking-code{font-family:var(--fd);font-size:15px;font-weight:700;color:var(--c);text-align:center;margin-bottom:16px;letter-spacing:2px;}
+.qr-svg-wrap{width:220px;height:220px;background:#000;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;}
+.qr-svg-wrap svg{width:200px;height:200px;}
+.timer-countdown{font-family:var(--fd);font-size:28px;font-weight:900;color:var(--c);text-align:center;margin-top:20px;letter-spacing:2px;}
+
+/* =========================================================
+   PAGE 9 — SUCCESS POPUP
+   ========================================================= */
+#s-success{position:relative;}
+.success-overlay{position:absolute;inset:0;background:rgba(180,160,165,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10;}
+.success-card{background:white;border-radius:22px;padding:26px 22px;width:100%;max-width:320px;box-shadow:0 8px 40px rgba(0,0,0,.18);text-align:center;}
+.suc-title{font-family:var(--fd);font-size:24px;font-weight:900;color:#222;margin-bottom:14px;}
+.suc-circle{width:60px;height:60px;border-radius:50%;background:var(--c);margin:0 auto 10px;}
+.suc-logo{font-family:var(--fd);font-size:28px;font-weight:900;color:var(--c);letter-spacing:3px;margin-bottom:6px;}
+.suc-movie{font-family:var(--fd);font-size:18px;font-weight:900;color:#222;margin-bottom:4px;}
+.suc-genres{display:flex;gap:14px;justify-content:center;font-family:var(--fd);font-size:10px;font-weight:700;letter-spacing:2px;color:#888;text-transform:uppercase;margin-bottom:12px;}
+.suc-tickets{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--c);margin-bottom:18px;}
+.btn-check{width:100%;padding:14px;background:var(--c);border:none;border-radius:12px;color:white;font-family:var(--fb);font-size:17px;font-weight:600;cursor:pointer;letter-spacing:1px;transition:background .2s;}
+.btn-check:hover{background:var(--cd);}
+
+/* =========================================================
+   PAGE 10 — MY TICKETS
+   ========================================================= */
+.ticket-sec-btn{display:inline-block;background:var(--c);color:white;font-family:var(--fb);font-size:14px;font-weight:600;padding:10px 20px;border-radius:10px;margin:16px 18px 8px;letter-spacing:.5px;}
+.ticket-item{display:flex;gap:14px;padding:14px 18px;cursor:pointer;transition:background .15s;}
+.ticket-item:hover{background:var(--pb);}
+.ti-poster{width:90px;height:124px;border-radius:10px;flex-shrink:0;}
+.ti-info{flex:1;padding-top:4px;}
+.ti-title{font-family:var(--fd);font-size:15px;font-weight:900;color:var(--c);text-transform:uppercase;margin-bottom:8px;line-height:1.2;}
+.ti-row{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gt);margin-bottom:4px;}
+.ti-icon{font-size:14px;color:var(--c);}
+.ti-date{font-size:12px;color:var(--gt);margin-top:4px;font-style:italic;}
+hr.ticket-div{border:none;border-top:1px solid var(--pl);margin:4px 18px;}
+
+/* =========================================================
+   OVERLAY / MODAL BASE
+   ========================================================= */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal-box{background:white;border-radius:20px;padding:24px;width:100%;max-width:340px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="sbar"><span>9:41</span><span style="font-family:var(--fd);font-weight:900;color:var(--c);">MOOV</span><span>📶 🔋</span></div>
+
+  <div class="screens" id="screens">
+
+    <!-- ===================== P1: SIGN UP ===================== -->
+    <div class="screen active" id="s-signup">
+      <div class="logo">MOOV</div>
+      <div class="form-wrap">
+        <div class="field-label">USERNAME</div>
+        <input class="field-input" type="text"/>
+        <div class="field-label">EMAIL</div>
+        <input class="field-input" type="email"/>
+        <div class="field-label">PASSWORD</div>
+        <input class="field-input" type="password"/>
+        <div class="field-label">PHONE NUMBER</div>
+        <input class="field-input" type="tel"/>
+        <div class="link-row" style="margin-top:20px;">Already registered? <a onclick="go('login')">Log in here.</a></div>
+        <button class="btn-main" style="margin:14px 0 28px;" onclick="go('home')">Sign up</button>
+      </div>
+    </div>
+
+    <!-- ===================== P2: LOGIN ===================== -->
+    <div class="screen" id="s-login">
+      <div class="logo">MOOV</div>
+      <div class="form-wrap">
+        <div style="height:30px;"></div>
+        <div class="field-label">EMAIL</div>
+        <input class="field-input" type="email"/>
+        <div class="field-label">PASSWORD</div>
+        <input class="field-input" type="password"/>
+        <div class="link-row" style="margin-top:24px;line-height:1.8;">Haven't made an account?<br><a onclick="go('signup')">Sign up here.</a></div>
+        <button class="btn-main" style="margin:16px 0 30px;" onclick="go('home')">Log in</button>
+      </div>
+    </div>
+
+    <!-- ===================== P3: HOME ===================== -->
+    <div class="screen" id="s-home">
+      <div class="home-hdr">
+        <span class="home-logo">MOOV</span>
+        <span style="font-size:12px;color:var(--c);font-style:italic;">Selamat datang! 👋</span>
+      </div>
+
+      <!-- NEWS banner -->
+      <div class="sec-title">NEWS</div>
+      <div class="banner">
+        <div class="banner-title">🎬 MANDALORIAN &amp; GROGU POPCORN BUCKET</div>
+        <div class="banner-sub">Rp650.000 · Free Popcorn Salt (Kidz) + Soft Drink (S)</div>
+      </div>
+
+      <!-- Now Showing carousel -->
+      <div class="row-hdr">
+        <span class="sec-title" style="padding:0;">Now Showing</span>
+        <span class="more-link" onclick="go('allMovies')">MORE</span>
+      </div>
+      <div class="carousel-wrap" id="carousel-wrap">
+        <button class="carousel-btn car-prev" id="car-prev" onclick="carMove(-1)">‹</button>
+        <div class="carousel-track" id="car-track">
+          <div class="c-card" onclick="go('detail')">
+            <div class="poster c-poster p-sw">STAR WARS<br>MANDO &amp; GROGU</div>
+            <div class="c-name">Mandalorian &amp; Grogu</div>
+            <div class="c-genre">Sci-Fi, Fantasy</div>
+          </div>
+          <div class="c-card" onclick="go('detail')">
+            <div class="poster c-poster p-mk">MORTAL<br>KOMBAT II</div>
+            <div class="c-name">Mortal Kombat II</div>
+            <div class="c-genre">Action, Adventure</div>
+          </div>
+          <div class="c-card" onclick="go('detail')">
+            <div class="poster c-poster p-gohan">GOHAN</div>
+            <div class="c-name">Gohan</div>
+            <div class="c-genre">Drama, Adventure</div>
+          </div>
+          <div class="c-card" onclick="go('detail')">
+            <div class="poster c-poster p-tumb">TUMBAL<br>PROYEK</div>
+            <div class="c-name">Tumbal Proyek</div>
+            <div class="c-genre">Horror, Thriller</div>
+          </div>
+          <div class="c-card" onclick="go('detail')">
+            <div class="poster c-poster p-iron">IRON LUNG</div>
+            <div class="c-name">Iron Lung</div>
+            <div class="c-genre">Horror, Thriller</div>
+          </div>
+        </div>
+        <button class="carousel-btn car-next" id="car-next" onclick="carMove(1)">›</button>
+      </div>
+    </div>
+
+    <!-- ===================== P4: ALL MOVIES ===================== -->
+    <div class="screen" id="s-allMovies">
+      <div class="back-bar" onclick="go('home')">
+        <span class="back-arr">←</span>
+        <span class="back-lbl">Semua Film</span>
+      </div>
+
+      <button class="sortby-btn" onclick="toggleGenre()">∧ &nbsp; Sort by Genre</button>
+      <div class="genre-drawer" id="genre-drawer">
+        <div class="genre-chip active" onclick="filterGenre(this,'all')">Semua</div>
+        <div class="genre-chip" onclick="filterGenre(this,'action')">Action</div>
+        <div class="genre-chip" onclick="filterGenre(this,'horror')">Horror</div>
+        <div class="genre-chip" onclick="filterGenre(this,'drama')">Drama</div>
+        <div class="genre-chip" onclick="filterGenre(this,'scifi')">Sci-Fi</div>
+        <div class="genre-chip" onclick="filterGenre(this,'adventure')">Adventure</div>
+      </div>
+
+      <div class="all-grid" id="all-grid">
+        <div class="g-card" data-genre="drama adventure" onclick="go('detail')">
+          <div class="poster g-poster p-gohan">GOHAN</div>
+          <div class="g-name">GOHAN</div>
+          <div class="g-genre">Drama, Adventure</div>
+        </div>
+        <div class="g-card" data-genre="action adventure" onclick="go('detail')">
+          <div class="poster g-poster p-mk">MORTAL KOMBAT II</div>
+          <div class="g-name">MORTAL KOMBAT II</div>
+          <div class="g-genre">Action, Adventure</div>
+        </div>
+        <div class="g-card" data-genre="horror" onclick="go('detail')">
+          <div class="poster g-poster p-tumb">TUMBAL PROYEK</div>
+          <div class="g-name">TUMBAL PROYEK</div>
+          <div class="g-genre">Horror, Thriller</div>
+        </div>
+        <div class="g-card" data-genre="scifi adventure" onclick="go('detail')">
+          <div class="poster g-poster p-sw">STAR WARS MANDO</div>
+          <div class="g-name">MANDALORIAN &amp; GROGU</div>
+          <div class="g-genre">Sci-Fi, Fantasy</div>
+        </div>
+        <div class="g-card" data-genre="horror" onclick="go('detail')">
+          <div class="poster g-poster p-iron">IRON LUNG</div>
+          <div class="g-name">IRON LUNG</div>
+          <div class="g-genre">Horror, Thriller</div>
+        </div>
+        <div class="g-card" data-genre="adventure" onclick="go('detail')">
+          <div class="poster g-poster p-goat">GOAT</div>
+          <div class="g-name">GOAT</div>
+          <div class="g-genre">Adventure, Comedy</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== P5: SCHEDULE / DETAIL ===================== -->
+    <div class="screen" id="s-detail">
+      <div class="back-bar" id="detail-back">
+        <span class="back-arr">←</span>
+        <span class="back-lbl">Kembali</span>
+      </div>
+      <div class="det-hdr">
+        <div class="poster p-mk" style="width:110px;height:148px;font-size:11px;">MORTAL<br>KOMBAT II</div>
+        <div class="det-info">
+          <div class="det-title">MORTAL KOMBAT II</div>
+          <div class="det-meta">Genre: Action, Adventure</div>
+          <div class="det-meta">Duration: 1h 56m</div>
+          <div class="badge">D17</div>
+        </div>
+      </div>
+      <div class="tab-row">
+        <div class="tab active" id="tab-sched" onclick="switchTab('sched')">Schedule</div>
+        <div class="tab" id="tab-syn" onclick="switchTab('syn')">Synopsis</div>
+      </div>
+
+      <!-- Schedule panel -->
+      <div class="tab-panel active" id="panel-sched">
+        <div class="date-row">
+          <button class="dchip active" onclick="setDate(this)"><span class="dday">TODAY</span><span class="dnum">02</span></button>
+          <button class="dchip" onclick="setDate(this)"><span class="dday">SUN</span><span class="dnum">03</span></button>
+          <button class="dchip" onclick="setDate(this)"><span class="dday">MON</span><span class="dnum">04</span></button>
+          <button class="dchip" onclick="setDate(this)"><span class="dday">TUE</span><span class="dnum">05</span></button>
+          <button class="dchip" onclick="setDate(this)"><span class="dday">WED</span><span class="dnum">06</span></button>
+        </div>
+        <div class="cblock">
+          <div class="chdr"><span>CGV — 23 Paskal</span><span style="font-size:12px;">∨</span></div>
+          <div class="cbody">
+            <button class="tbtn" onclick="pickTime(this,'CGV — 23 Paskal')">10.45</button>
+            <button class="tbtn" onclick="pickTime(this,'CGV — 23 Paskal')">12.50</button>
+            <button class="tbtn" onclick="pickTime(this,'CGV — 23 Paskal')">14.55</button>
+          </div>
+        </div>
+        <div class="cclosed">XXI — TSM</div>
+        <div class="cclosed">Cinepolis — Istana Plaza</div>
+        <div style="height:16px;"></div>
+      </div>
+
+      <!-- Synopsis panel -->
+      <div class="tab-panel" id="panel-syn">
+        <div class="syn-text">
+          Dua pejuang terpilih dari dunia yang berbeda bertarung dalam turnamen legendaris yang menentukan nasib semesta. Din Djarin dan para petarung Mortal Kombat harus bersatu menghadapi ancaman terbesar yang pernah ada. Visual spektakuler, pertarungan epik, dan twist yang tidak terduga menanti di setiap adegan.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== P6: SEAT SELECTION ===================== -->
+    <div class="screen" id="s-seats">
+      <div class="back-bar" onclick="go('detail')">
+        <span class="back-arr">←</span><span class="back-lbl">Pilih Kursi</span>
+      </div>
+      <div class="seat-hdr">
+        <div>
+          <div class="seat-hdr-title">MORTAL KOMBAT II</div>
+          <div class="seat-hdr-cinema" id="seat-cinema-lbl">CGV — 23 Paskal · 12.50</div>
+        </div>
+        <div class="seat-date"><span class="sd-big">02</span><br><span class="sd-sm">May</span></div>
+      </div>
+      <div class="screen-bar"><div class="screen-inner">S C R E E N</div></div>
+      <div class="seats-wrap">
+        <div class="seats-col" id="left-seats"></div>
+        <div class="seats-col" id="right-seats"></div>
+      </div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-box lb-taken"></div>Taken</div>
+        <div class="leg-item"><div class="leg-box lb-avail"></div>Available</div>
+        <div class="leg-item"><div class="leg-box lb-chosen"></div>Your Choice</div>
+      </div>
+      <div class="price-bar">
+        <div class="price-lbl" id="seat-price">Rp0</div>
+        <button class="btn-next" onclick="goToPayment()">Next</button>
+      </div>
+    </div>
+
+    <!-- ===================== P7: PAYMENT METHOD ===================== -->
+    <div class="screen" id="s-payment">
+      <div class="back-bar" onclick="go('seats')">
+        <span class="back-arr">←</span><span class="back-lbl">Pembayaran</span>
+      </div>
+      <div class="det-hdr">
+        <div class="poster p-mk" style="width:90px;height:124px;font-size:10px;">MORTAL<br>KOMBAT II</div>
+        <div class="det-info">
+          <div class="det-title" style="font-size:14px;">MORTAL KOMBAT II</div>
+          <div class="det-meta">Genre: Action, Adventure</div>
+          <div class="det-meta">Duration: 1h 56m</div>
+          <div class="badge">D17</div>
+        </div>
+      </div>
+      <div style="padding:0 18px;flex:1;">
+        <div class="pay-sec-title">Detail</div>
+        <div class="pay-detail-row"><span id="pay-count">1 Ticket</span><span id="pay-price">Rp30.000</span></div>
+        <hr class="div"/>
+        <div class="pay-sec-title">Payment Method</div>
+        <div class="pay-method" onclick="selPay(this)"><span class="pay-name">QRis</span><div class="pay-radio"></div></div>
+        <div class="pay-method" onclick="selPay(this)"><span class="pay-name">GoPay</span><div class="pay-radio"></div></div>
+        <div class="pay-method" onclick="selPay(this)"><span class="pay-name">BCA Virtual Account</span><div class="pay-radio"></div></div>
+        <div class="pay-method" onclick="selPay(this)"><span class="pay-name">Mandiri Virtual Account</span><div class="pay-radio"></div></div>
+      </div>
+      <div style="padding:0 18px 22px;">
+        <button class="btn-main" onclick="go('qr')">Continue</button>
+      </div>
+    </div>
+
+    <!-- ===================== P8: QR PAYMENT ===================== -->
+    <div class="screen" id="s-qr">
+      <div class="qr-page">
+        <!-- corner accents from PDF page 8 -->
+        <div class="qr-corner tl"></div>
+        <div class="qr-corner tr"></div>
+        <div class="qr-corner bl"></div>
+        <div class="qr-corner br"></div>
+
+        <div class="qr-timer" style="margin-top:10px;">Finish your payment in</div>
+        <div class="timer-countdown" id="qr-timer">10:00</div>
+
+        <div style="height:36px;"></div>
+        <div class="booking-code">Booking Code : &nbsp;4 &nbsp;5 &nbsp;2 &nbsp;9</div>
+
+        <!-- SVG QR Code visual -->
+        <div class="qr-svg-wrap">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="white">
+            <!-- top-left finder -->
+            <rect x="5" y="5" width="26" height="26" rx="3" fill="white"/>
+            <rect x="9" y="9" width="18" height="18" rx="2" fill="black"/>
+            <rect x="13" y="13" width="10" height="10" rx="1" fill="white"/>
+            <!-- top-right finder -->
+            <rect x="69" y="5" width="26" height="26" rx="3" fill="white"/>
+            <rect x="73" y="9" width="18" height="18" rx="2" fill="black"/>
+            <rect x="77" y="13" width="10" height="10" rx="1" fill="white"/>
+            <!-- bottom-left finder -->
+            <rect x="5" y="69" width="26" height="26" rx="3" fill="white"/>
+            <rect x="9" y="73" width="18" height="18" rx="2" fill="black"/>
+            <rect x="13" y="77" width="10" height="10" rx="1" fill="white"/>
+            <!-- data modules (random pattern) -->
+            <rect x="36" y="5" width="5" height="5" rx="1"/><rect x="44" y="5" width="5" height="5" rx="1"/>
+            <rect x="55" y="5" width="5" height="5" rx="1"/><rect x="63" y="5" width="5" height="5" rx="1"/>
+            <rect x="36" y="13" width="5" height="5" rx="1"/><rect x="50" y="13" width="5" height="5" rx="1"/>
+            <rect x="44" y="20" width="5" height="5" rx="1"/><rect x="58" y="20" width="5" height="5" rx="1"/>
+            <rect x="5" y="36" width="5" height="5" rx="1"/><rect x="13" y="36" width="5" height="5" rx="1"/>
+            <rect x="25" y="36" width="5" height="5" rx="1"/><rect x="36" y="36" width="5" height="5" rx="1"/>
+            <rect x="47" y="36" width="5" height="5" rx="1"/><rect x="58" y="36" width="5" height="5" rx="1"/>
+            <rect x="69" y="36" width="5" height="5" rx="1"/><rect x="80" y="36" width="5" height="5" rx="1"/>
+            <rect x="90" y="36" width="5" height="5" rx="1"/>
+            <rect x="5" y="44" width="5" height="5" rx="1"/><rect x="20" y="44" width="5" height="5" rx="1"/>
+            <rect x="36" y="44" width="5" height="5" rx="1"/><rect x="47" y="44" width="5" height="5" rx="1"/>
+            <rect x="63" y="44" width="5" height="5" rx="1"/><rect x="75" y="44" width="5" height="5" rx="1"/>
+            <rect x="90" y="44" width="5" height="5" rx="1"/>
+            <rect x="8" y="52" width="5" height="5" rx="1"/><rect x="18" y="52" width="5" height="5" rx="1"/>
+            <rect x="30" y="52" width="5" height="5" rx="1"/><rect x="42" y="52" width="5" height="5" rx="1"/>
+            <rect x="55" y="52" width="5" height="5" rx="1"/><rect x="68" y="52" width="5" height="5" rx="1"/>
+            <rect x="82" y="52" width="5" height="5" rx="1"/>
+            <rect x="5" y="60" width="5" height="5" rx="1"/><rect x="16" y="60" width="5" height="5" rx="1"/>
+            <rect x="28" y="60" width="5" height="5" rx="1"/><rect x="40" y="60" width="5" height="5" rx="1"/>
+            <rect x="52" y="60" width="5" height="5" rx="1"/><rect x="65" y="60" width="5" height="5" rx="1"/>
+            <rect x="78" y="60" width="5" height="5" rx="1"/><rect x="90" y="60" width="5" height="5" rx="1"/>
+            <rect x="36" y="69" width="5" height="5" rx="1"/><rect x="47" y="69" width="5" height="5" rx="1"/>
+            <rect x="58" y="69" width="5" height="5" rx="1"/><rect x="69" y="69" width="5" height="5" rx="1"/>
+            <rect x="80" y="69" width="5" height="5" rx="1"/><rect x="90" y="69" width="5" height="5" rx="1"/>
+            <rect x="36" y="77" width="5" height="5" rx="1"/><rect x="50" y="77" width="5" height="5" rx="1"/>
+            <rect x="63" y="77" width="5" height="5" rx="1"/><rect x="75" y="77" width="5" height="5" rx="1"/>
+            <rect x="36" y="85" width="5" height="5" rx="1"/><rect x="44" y="85" width="5" height="5" rx="1"/>
+            <rect x="58" y="85" width="5" height="5" rx="1"/><rect x="70" y="85" width="5" height="5" rx="1"/>
+            <rect x="83" y="85" width="5" height="5" rx="1"/><rect x="90" y="85" width="5" height="5" rx="1"/>
+            <!-- bottom-right finder area data -->
+            <rect x="69" y="77" width="5" height="5" rx="1" fill="white"/><rect x="77" y="77" width="10" height="10" rx="1" fill="white"/>
+            <rect x="73" y="73" width="18" height="18" rx="2" fill="black"/>
+            <rect x="77" y="77" width="10" height="10" rx="1" fill="white"/>
+          </svg>
+        </div>
+
+        <div style="flex:1;"></div>
+        <button class="btn-main" style="position:relative;z-index:1;" onclick="showSuccess()">Konfirmasi Pembayaran</button>
+      </div>
+    </div>
+
+    <!-- ===================== P9: SUCCESS (on top of payment bg) ===================== -->
+    <div class="screen" id="s-success">
+      <!-- blurred background layer -->
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <div style="padding:14px 16px;opacity:.4;pointer-events:none;">
+          <div class="det-hdr">
+            <div class="poster p-mk" style="width:90px;height:124px;font-size:10px;">MORTAL KOMBAT II</div>
+            <div class="det-info">
+              <div class="det-title" style="font-size:13px;">MORTAL KOMBAT II</div>
+              <div class="det-meta">Genre: Action, Adventure</div>
+              <div class="badge">D17</div>
+            </div>
+          </div>
+        </div>
+        <!-- success card overlay -->
+        <div class="success-overlay">
+          <div class="success-card">
+            <div class="suc-title">Success!</div>
+            <div class="suc-circle"></div>
+            <div class="suc-logo">MOOV</div>
+            <div class="suc-movie">Mortal Kombat II</div>
+            <div class="suc-genres"><span>ACTION</span><span>ADVENTURE</span></div>
+            <div class="suc-tickets" id="suc-ticket-count">1 Ticket</div>
+            <button class="btn-check" onclick="go('tickets')">Check Ticket</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== P10: MY TICKETS ===================== -->
+    <div class="screen" id="s-tickets">
+      <div class="back-bar" onclick="go('home')">
+        <span class="back-arr">←</span><span class="back-lbl">My Tickets</span>
+      </div>
+
+      <!-- Active -->
+      <div class="ticket-sec-btn">Active Ticket(s)</div>
+      <div class="ticket-item">
+        <div class="poster ti-poster p-mk">MORTAL<br>KOMBAT II</div>
+        <div class="ti-info">
+          <div class="ti-title">MORTAL KOMBAT II</div>
+          <div class="ti-row"><span class="ti-icon">📍</span><span>CGV — 23 Paskal</span></div>
+          <div class="ti-row"><span class="ti-icon">🎫</span><span id="active-ticket-count">1 Ticket</span></div>
+          <div class="ti-date">Saturday, 02 May 2026</div>
+        </div>
+      </div>
+      <hr class="ticket-div"/>
+
+      <!-- Previous -->
+      <div class="ticket-sec-btn" style="background:var(--cd);">Previous Tickets</div>
+      <div class="ticket-item">
+        <div class="poster ti-poster p-iron">IRON LUNG</div>
+        <div class="ti-info">
+          <div class="ti-title">IRON LUNG</div>
+          <div class="ti-row"><span class="ti-icon">📍</span><span>CGV — BEC</span></div>
+          <div class="ti-row"><span class="ti-icon">🎫</span><span>2 Tickets</span></div>
+          <div class="ti-date">Wednesday, 25 Feb 2026</div>
+        </div>
+      </div>
+      <hr class="ticket-div"/>
+      <div class="ticket-item" style="padding-bottom:28px;">
+        <div class="poster ti-poster p-goat">GOAT</div>
+        <div class="ti-info">
+          <div class="ti-title">GOAT</div>
+          <div class="ti-row"><span class="ti-icon">📍</span><span>XXI — TSM</span></div>
+          <div class="ti-row"><span class="ti-icon">🎫</span><span>1 Ticket</span></div>
+          <div class="ti-date">Saturday, 14 Feb 2026</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav">
+    <button class="bi active" id="bi-home" onclick="go('home')"><span class="bi-icon">🏠</span>HOME</button>
+    <button class="bi" id="bi-movies" onclick="go('allMovies')"><span class="bi-icon">🎬</span>FILM</button>
+    <button class="bi" id="bi-tickets" onclick="go('tickets')"><span class="bi-icon">🎫</span>TIKET</button>
+    <button class="bi" id="bi-profile" onclick="go('signup')"><span class="bi-icon">👤</span>PROFIL</button>
+  </div>
+</div><!-- /phone -->
+
+<script>
+/* ─── State ─── */
+const SEAT_PRICE = 30000;
+const ROWS = ['A','B','C','D','E','F','G','H','I'];
+let chosenSeats = [];
+let selectedCinema = 'CGV — 23 Paskal';
+let selectedTime = '12.50';
+let timerInterval = null;
+let timerSec = 600;
+
+/* ─── Navigation ─── */
+const navMap = {home:'home',allMovies:'movies',detail:'movies',seats:'movies',payment:'movies',qr:'movies',success:'movies',tickets:'tickets',signup:'profile',login:'profile'};
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('s-' + id);
+  if (el) el.classList.add('active');
+  document.getElementById('screens').scrollTop = 0;
+
+  document.querySelectorAll('.bi').forEach(b => b.classList.remove('active'));
+  const nid = navMap[id];
+  const nb = document.getElementById('bi-' + nid);
+  if (nb) nb.classList.add('active');
+
+  // hide bottom nav on auth screens
+  document.querySelector('.bnav').style.display = (id==='signup'||id==='login') ? 'none' : 'flex';
+
+  if (id === 'qr') startTimer();
+}
+
+/* ─── Detail back ─── */
+document.getElementById('detail-back').onclick = () => {
+  const prev = document.querySelector('#s-allMovies');
+  go(prev ? 'allMovies' : 'home');
+};
+
+/* ─── Tabs ─── */
+function switchTab(t) {
+  ['sched','syn'].forEach(k => {
+    document.getElementById('tab-' + k).classList.toggle('active', k===t);
+    document.getElementById('panel-' + k).classList.toggle('active', k===t);
+  });
+}
+
+/* ─── Date chips ─── */
+function setDate(el) {
+  el.closest('.date-row').querySelectorAll('.dchip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ─── Time + cinema pick → seats ─── */
+function pickTime(el, cinema) {
+  el.closest('.cbody').querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedTime = el.textContent.trim();
+  selectedCinema = cinema;
+  document.getElementById('seat-cinema-lbl').textContent = selectedCinema + ' · ' + selectedTime;
+  // reset seat choices
+  chosenSeats = [];
+  buildSeats();
+  document.getElementById('seat-price').textContent = 'Rp0';
+  go('seats');
+}
+
+/* ─── Seat builder ─── */
+const takenL = [[1,0],[1,1],[2,4],[2,5],[5,3],[5,5],[8,2]];
+const takenR = [[2,1],[2,2],[5,0],[5,2],[8,1]];
+
+function buildSeats() {
+  buildSide('left-seats', takenL, 'L');
+  buildSide('right-seats', takenR, 'R');
+}
+
+function buildSide(cid, taken, side) {
+  const cont = document.getElementById(cid);
+  cont.innerHTML = '';
+  for (let r = 0; r < 9; r++) {
+    const row = document.createElement('div');
+    row.className = 'seats-row';
+    for (let c = 0; c < 3; c++) {
+      const s = document.createElement('div');
+      s.className = 'seat';
+      const sid = ROWS[r] + (side==='L' ? c+1 : c+4);
+      s.dataset.id = sid;
+      if (taken.some(([tr,tc]) => tr===r && tc===c)) {
+        s.classList.add('taken');
+      } else {
+        s.onclick = () => toggleSeat(s, sid);
+      }
+      row.appendChild(s);
+    }
+    cont.appendChild(row);
+  }
+}
+
+function toggleSeat(el, sid) {
+  if (el.classList.contains('chosen')) {
+    el.classList.remove('chosen');
+    chosenSeats = chosenSeats.filter(s => s !== sid);
+  } else {
+    el.classList.add('chosen');
+    chosenSeats.push(sid);
+  }
+  const total = chosenSeats.length * SEAT_PRICE;
+  document.getElementById('seat-price').textContent = 'Rp' + total.toLocaleString('id-ID');
+}
+
+/* ─── Go to payment ─── */
+function goToPayment() {
+  const cnt = chosenSeats.length || 1;
+  const total = cnt * SEAT_PRICE;
+  document.getElementById('pay-count').textContent = cnt + ' Ticket' + (cnt>1?'s':'');
+  document.getElementById('pay-price').textContent = 'Rp' + total.toLocaleString('id-ID');
+  document.getElementById('suc-ticket-count').textContent = cnt + ' Ticket' + (cnt>1?'s':'');
+  document.getElementById('active-ticket-count').textContent = cnt + ' Ticket' + (cnt>1?'s':'');
+  go('payment');
+}
+
+/* ─── Payment radio ─── */
+function selPay(el) {
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+/* ─── QR timer ─── */
+function startTimer() {
+  clearInterval(timerInterval);
+  timerSec = 600;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerSec--;
+    if (timerSec < 0) { clearInterval(timerInterval); timerSec = 0; }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSec/60)).padStart(2,'0');
+  const s = String(timerSec%60).padStart(2,'0');
+  document.getElementById('qr-timer').textContent = m + ':' + s;
+}
+
+/* ─── Show success popup ─── */
+function showSuccess() {
+  clearInterval(timerInterval);
+  go('success');
+}
+
+/* ─── Carousel ─── */
+let carIdx = 0;
+function carMove(dir) {
+  const track = document.getElementById('car-track');
+  const cards = track.querySelectorAll('.c-card');
+  const cardW = 130 + 14; // card width + gap
+  const maxIdx = Math.max(0, cards.length - 2);
+  carIdx = Math.max(0, Math.min(carIdx + dir, maxIdx));
+  track.style.transform = 'translateX(-' + (carIdx * cardW) + 'px)';
+}
+
+/* ─── Genre filter ─── */
+function toggleGenre() {
+  document.getElementById('genre-drawer').classList.toggle('open');
+}
+
+function filterGenre(el, genre) {
+  document.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.g-card').forEach(card => {
+    const cg = card.dataset.genre || '';
+    card.style.display = (genre==='all' || cg.includes(genre)) ? 'block' : 'none';
+  });
+}
+
+/* ─── Init ─── */
+buildSeats();
+go('signup');
+</script>
+</body>
+</html>
